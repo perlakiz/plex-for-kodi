@@ -128,6 +128,7 @@ class BasePlayerHandler(object):
         self.playbackID = None
         self.isMapped = False
         self.currentlyPlaying = None
+        self.stopping = False
         self.reused = False
         self._exitMonitor = None
 
@@ -2771,7 +2772,8 @@ class PlexPlayer(xbmc.Player, signalsmixin.SignalsMixin):
 
                 else:
                     # don't re-queue the currently playing theme
-                    if isinstance(self.handler, BGMPlayerHandler) and self.handler.currentlyPlaying == rating_key:
+                    if isinstance(self.handler, BGMPlayerHandler) and self.handler.currentlyPlaying == rating_key \
+                            and not self.handler.stopping:
                         return
 
                     # cancel any currently playing theme before starting the new one
@@ -2779,6 +2781,14 @@ class PlexPlayer(xbmc.Player, signalsmixin.SignalsMixin):
                         self.stopAndWait(fade=self.bgmPlaying and kwargs.get("fade", True), fade_fast=self.bgmPlaying)
                         if self.startingVideoPlayback:
                             return
+
+            # the outgoing theme's stop event can still be on its way. Let its own handler have it, the new one
+            # would take it for the end of its own theme.
+            waited = 0
+            while self.bgmPlaying and self.handler.stopping and waited < util.MONITOR.waitAmount(1.0):
+                if util.MONITOR.waitFor() or self.startingVideoPlayback:
+                    return
+                waited += 1
 
             self.sessionID = "BGM{}".format(rating_key)
             curVol = self.handler.getVolume()
@@ -3544,6 +3554,8 @@ class PlexPlayer(xbmc.Player, signalsmixin.SignalsMixin):
         if self.isPlaying():
             util.DEBUG_LOG('Player: Stopping and waiting...')
             self.dontRequeueBGM = True
+            if isinstance(self.handler, BGMPlayerHandler):
+                self.handler.stopping = True
             if fade and self.isPlayingAudio() and self.bgmPlaying and isinstance(self.handler, BGMPlayerHandler):
                 # bind the handler now. The deferred lambda used to re-read self.handler when the thread got
                 # around to running, by which point a new theme could own it - so closing one screen faded out
