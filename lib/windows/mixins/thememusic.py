@@ -87,7 +87,7 @@ class ThemeMusicMixin(object):
             return
 
         is_local = False
-        if pmm.mapping:
+        if pmm.mapping and util.getSetting("theme_music_local", True):
             theme_found = False
             for loc in locations:
                 path, pms_path, sep = pmm.getMappedPathFor(loc, server, return_rep=True)

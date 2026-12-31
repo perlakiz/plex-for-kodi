@@ -291,6 +291,68 @@ class ThemelessScreenTest(KodiTestCase):
         self.assertTrue(calls[0].get('fade_fast'))
 
 
+class LocalThemeLookupTest(KodiTestCase):
+    SERVER_THEME = "https://server/theme"
+    LOCAL_THEME = "/mnt/tv/Show/theme.mp3"
+
+    def setUp(self):
+        KodiTestCase.setUp(self)
+        self.lookups = lookups = []
+        self.tasks = tasks = []
+        local_theme = self.LOCAL_THEME
+
+        class Interface(object):
+            def getThemeMusicValue(self):
+                return 50
+
+        class PathMapping(object):
+            mapping = {"server": {"/mnt/tv/": "/data/tv/"}}
+
+            def getMappedPathFor(self, path, server, return_rep=False):
+                return path.replace("/data/tv/", "/mnt/tv/"), "/data/tv/", "/"
+
+        class VFS(object):
+            @staticmethod
+            def exists(path):
+                lookups.append(path)
+                return path == local_theme
+
+        class Threader(object):
+            @staticmethod
+            def addTask(task):
+                tasks.append(task)
+
+        for owner, name, value in ((thememusic.pnUtil, 'INTERFACE', Interface()),
+                                   (thememusic, 'pmm', PathMapping()),
+                                   (thememusic, 'xbmcvfs', VFS),
+                                   (thememusic.backgroundthread, 'BGThreader', Threader)):
+            self.addCleanup(setattr, owner, name, getattr(owner, name))
+            setattr(owner, name, value)
+
+    def playTheme(self):
+        class Server(object):
+            isLocal = True
+
+        thememusic.ThemeMusicMixin().playThemeMusic(self.SERVER_THEME, "1", ["/data/tv/Show"], Server())
+        self.assertEqual(len(self.tasks), 1)
+        return self.tasks[0]
+
+    def test_a_local_theme_is_preferred_by_default(self):
+        task = self.playTheme()
+
+        self.assertEqual(task.url, self.LOCAL_THEME)
+        self.assertTrue(task.is_local)
+
+    def test_disabling_the_lookup_uses_the_server_theme_without_touching_the_share(self):
+        ENV.settings["theme_music_local"] = "false"
+
+        task = self.playTheme()
+
+        self.assertEqual(self.lookups, [])
+        self.assertEqual(task.url, self.SERVER_THEME)
+        self.assertFalse(task.is_local)
+
+
 class BGMPlayer(player.PlexPlayer):
     """A real PlexPlayer with a theme playing, minus Kodi's side of it."""
 

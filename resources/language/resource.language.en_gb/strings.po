@@ -2711,7 +2711,15 @@ msgctxt "#33741"
 msgid "Use season thumbnails/posters when displaying episodes in hubs instead of the TV show's."
 msgstr ""
 
-# Unused: 33742-33999 (258 IDs)
+msgctxt "#33742"
+msgid "Look for local theme music"
+msgstr ""
+
+msgctxt "#33743"
+msgid "With path mapping, look for a theme file (theme.mp3 etc.) next to the media before using the server's theme. Disable this if you don't have any: the lookup can delay opening an item when the share is slow to respond."
+msgstr ""
+
+# Unused: 33744-33999 (256 IDs)
 
 msgctxt "#34000"
 msgid "Watchlist"

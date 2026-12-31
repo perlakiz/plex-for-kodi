@@ -466,6 +466,13 @@ class Settings(object):
                 BoolSetting(
                     'theme_music_loop', T(33737, 'Loop theme music'), False
                 ),
+                BoolSetting(
+                    'theme_music_local', T(33742, 'Look for local theme music'), True
+                ).description(
+                    T(33743, "With path mapping, look for a theme file (theme.mp3 etc.) next to the media before using "
+                             "the server's theme. Disable this if you don't have any: the lookup can delay opening an "
+                             "item when the share is slow to respond.")
+                ),
                 PlayedThresholdSetting('played_threshold', T(33501, 'Video played threshold'), 1,
                                        show_cb=lambda: plexnet.plexapp.SERVERMANAGER.selectedServer.prefs.get("LibraryVideoPlayedThreshold", None) is None
                                        ).description(

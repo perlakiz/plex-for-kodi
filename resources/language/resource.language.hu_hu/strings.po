@@ -3346,6 +3346,16 @@ msgid "Use season thumbnails/posters when displaying episodes in hubs instead of
 msgstr "A TV-műsorok helyett használjon évadminiatűröket/plakátokat az epizódok megjelenítéséhez a csomópontokban."
 
 #: 
+msgctxt "#33742"
+msgid "Look for local theme music"
+msgstr "Helyi főcímzene keresése"
+
+#: 
+msgctxt "#33743"
+msgid "With path mapping, look for a theme file (theme.mp3 etc.) next to the media before using the server's theme. Disable this if you don't have any: the lookup can delay opening an item when the share is slow to respond."
+msgstr "Útvonal-leképezésnél a média mellett keres főcímzenét (theme.mp3 stb.), mielőtt a szerverét használná. Kapcsolja ki, ha nincsenek ilyen fájljai: ha a megosztás lassan válaszol, a keresés késleltetheti az elem megnyitását."
+
+#: 
 msgctxt "#34000"
 msgid "Watchlist"
 msgstr "Figyelőlista"
