@@ -216,12 +216,13 @@ class XMLBase(object):
 
 class BaseWindow(XMLBase, xbmcgui.WindowXML, BaseFunctions):
     __slots__ = ("_closing", "_winID", "started", "finishedInit", "dialogProps", "isOpen", "_errored",
-                 "_closeSignalled")
+                 "_closeSignalled", "_dismissed")
     supportsAutoPlay = False
 
     def __init__(self, *args, **kwargs):
         BaseFunctions.__init__(self)
         self._closing = False
+        self._dismissed = False
         self._errored = False
         self._closeSignalled = False
         self._winID = None
@@ -398,6 +399,7 @@ class BaseWindow(XMLBase, xbmcgui.WindowXML, BaseFunctions):
 
     def show(self, aggressive=False):
         self._closing = False
+        self._dismissed = False
         # can we activate?
         ct = 0
         while xbmcgui.getCurrentWindowDialogId() > 9999 and ct < util.MONITOR.waitAmount(2):
@@ -544,7 +546,10 @@ class ControlledWindow(ControlledBase, BaseWindow):
         try:
             if action in (xbmcgui.ACTION_PREVIOUS_MENU, xbmcgui.ACTION_NAV_BACK):
                 self.doClose()
-                if self.dismissOnClose:
+                # Kodi's close() leaves whichever window is active, not necessarily this one. A second Back already
+                # queued for this window would take its parent off the stack while the parent keeps waiting.
+                if self.dismissOnClose and not self._dismissed:
+                    self._dismissed = True
                     # genuine NAV_BACK on an opted-in window: the wait()-loop close only sets a
                     # flag, so the window can linger on the stack and swallow input. Force the
                     # real Kodi dismiss. Scoped to back-out, so go-home/playback teardown paths
